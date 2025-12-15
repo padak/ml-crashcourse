@@ -2,39 +2,39 @@
 
 > **Revision 2** - Updated based on second opinion review (OpenAI Codex GPT-5.1)
 
-## 1. Manager's Summary
+## 1. Executive Summary
 
-### Co jdeme delat
-Vytvarime webovou aplikaci **Event Scout** pro automatizovany research B2B konferenci a summitu. Aplikace umozni uzivateli zadat kriteria (tema, region, termin, cilova persona, sponzor) a automaticky provede vyzkum na internetu pomoci AI, nasledne zobrazi strukturovany prehled nalezenych eventu.
+### What We're Building
+We're creating a web application called **Event Scout** for automated research of B2B conferences and summits. The application will allow users to enter criteria (topic, region, timeframe, target persona, sponsor) and automatically perform internet research using AI, then display a structured overview of discovered events.
 
-### Proc to jdeme delat
-**Problem:** Manualni hledani relevantnich B2B eventu je casove narocne. Neexistuje jednotny nastroj, ktery by kombinoval:
-- Filtrovani podle business persony (CFO, CTO, developer)
-- Hledani podle sponzoru/vendoru (Anaplan, Fivetran, Palantir)
-- Flexibilni zadavani terminu prirozenym jazykem ("na jare", "unor 2025")
-- Automatickou agregaci z vice zdroju
+### Why We're Building It
+**Problem:** Manual searching for relevant B2B events is time-consuming. There is no unified tool that combines:
+- Filtering by business persona (CFO, CTO, developer)
+- Searching by sponsor/vendor (Anaplan, Fivetran, Palantir)
+- Flexible date input using natural language ("next spring", "February 2025")
+- Automatic aggregation from multiple sources
 
-**Prilezitost:** Existujici platformy (10times, Eventbrite) jsou zamereny na *poradani* eventu nebo na B2C segment. Nase aplikace vyplni mezeru pro B2B discovery s AI-powered searchem.
+**Opportunity:** Existing platforms (10times, Eventbrite) are focused on *hosting* events or on the B2C segment. Our application will fill the gap for B2B discovery with AI-powered search.
 
-### Pro koho to delame
-**Primarni uzivatel:** Sales/Marketing profesional, ktery potrebuje:
-- Identifikovat konference kde se schousi jeho cilova skupina
-- Najit eventy sponzorovane konkurenci nebo potencialnimi partnery
-- Planovat ucast na eventech v konkretnim regionu a obdobi
+### Who We're Building It For
+**Primary User:** Sales/Marketing professional who needs to:
+- Identify conferences where their target audience gathers
+- Find events sponsored by competitors or potential partners
+- Plan event attendance in a specific region and time period
 
-### Jak se pozna uspech
-| Kriterium | Metrika |
-|-----------|---------|
-| Funkcnost | Aplikace dokaze najit a zobrazit eventy na zaklade zadanych kriterii |
-| Kvalita dat | Nalezene eventy obsahuji: nazev, misto, datum, URL, popis, a pokud mozno sponzory |
-| Pouzitelnost | Uzivatel ziska relevantni vysledky do 60 sekund |
-| Modularita | Search provider (Perplexity) je snadno nahraditelny |
+### Success Criteria
+| Criterion | Metric |
+|-----------|--------|
+| Functionality | Application can find and display events based on given criteria |
+| Data Quality | Found events contain: name, location, date, URL, description, and sponsors when available |
+| Usability | User receives relevant results within 60 seconds |
+| Modularity | Search provider (Perplexity) is easily replaceable |
 
 ---
 
-## 2. Technicke Reseni
+## 2. Technical Solution
 
-### Architektura systemu
+### System Architecture
 
 ```
 +------------------+     +------------------+     +------------------+
@@ -55,59 +55,59 @@ Vytvarime webovou aplikaci **Event Scout** pro automatizovany research B2B konfe
 
 ### Frontend (React)
 
-**Komponenty:**
-1. **SearchForm** - Formular pro zadani kriterii vyhledavani
-   - Topic/Category input (text + autocomplete ze seznamu kategorii)
-   - Region input (text s napovedy: "US", "Florida", "Praha")
-   - Date range (kombinace date-pickeru a volneho textu pro "pristi rok na jare")
+**Components:**
+1. **SearchForm** - Form for entering search criteria
+   - Topic/Category input (text + autocomplete from category list)
+   - Region input (text with hints: "US", "Florida", "Prague")
+   - Date range (combination of date-picker and free text for "next spring")
    - Persona selector (multi-select: CFO, CTO, Developer, CMO...)
-   - Sponsor input (text pro nazev vendora)
+   - Sponsor input (text for vendor name)
 
-2. **SearchProgress** - Vizualizace prubehu vyhledavani
-   - Progress bar s procentualnim stavem
-   - **SSE streaming** pro real-time updaty z backendu
-   - Zobrazeni aktualniho kroku (generovani queries, vyhledavani, extrakce...)
+2. **SearchProgress** - Search progress visualization
+   - Progress bar with percentage status
+   - **SSE streaming** for real-time updates from backend
+   - Display of current step (generating queries, searching, extracting...)
 
-3. **EventsTable** - Tabulka s vysledky
-   - Sloupce: Nazev, Datum, Misto, Kategorie, Akce
-   - Filtrovani a razeni v tabulce
+3. **EventsTable** - Results table
+   - Columns: Name, Date, Location, Category, Actions
+   - Table filtering and sorting
    - Pagination
 
-4. **EventDetail** - Detailni pohled na event (modal nebo nova stranka)
-   - Vsechny zjistene informace
-   - Odkaz na zdrojovou stranku
-   - Seznam sponzoru (pokud nalezeno)
+4. **EventDetail** - Detailed event view (modal or new page)
+   - All discovered information
+   - Link to source page
+   - List of sponsors (if found)
 
-**Technologie:** React 18, TypeScript, Tailwind CSS, React Query pro data fetching
+**Technologies:** React 18, TypeScript, Tailwind CSS, React Query for data fetching
 
 ### Backend (FastAPI)
 
 **API Endpoints:**
 
-| Endpoint | Metoda | Popis |
-|----------|--------|-------|
-| `/api/search` | POST | Spusti novy event research (vraci search_id) |
-| `/api/search/{id}/status` | GET | Stav probihajiciho searche |
-| `/api/search/{id}/stream` | GET | **SSE endpoint** pro real-time progress |
-| `/api/events` | GET | Seznam vsech ulozenych eventu (s paginaci) |
-| `/api/events/{id}` | GET | Detail konkretniho eventu |
-| `/api/events/{id}` | DELETE | Smazani eventu |
+| Endpoint | Method | Description |
+|----------|--------|-------------|
+| `/api/search` | POST | Start new event research (returns search_id) |
+| `/api/search/{id}/status` | GET | Status of ongoing search |
+| `/api/search/{id}/stream` | GET | **SSE endpoint** for real-time progress |
+| `/api/events` | GET | List of all stored events (with pagination) |
+| `/api/events/{id}` | GET | Detail of specific event |
+| `/api/events/{id}` | DELETE | Delete event |
 | `/api/health` | GET | Health check |
 
-**Datove modely:**
+**Data Models:**
 
 **SearchRequest:**
-- topic: string (tema/kategorie)
-- region: string (geograficka oblast)
-- date_query: string (volny text nebo ISO date range)
-- personas: list[string] (cilove persony)
-- sponsor: string | null (hledany sponzor)
+- topic: string (topic/category)
+- region: string (geographic area)
+- date_query: string (free text or ISO date range)
+- personas: list[string] (target personas)
+- sponsor: string | null (searched sponsor)
 
 **SearchStatus:**
 - id: UUID
 - status: enum (queued, running, completed, failed)
 - progress: int (0-100)
-- current_step: string (popis aktualniho kroku)
+- current_step: string (description of current step)
 - events_found: int
 - error_message: string | null
 - created_at: datetime
@@ -117,33 +117,33 @@ Vytvarime webovou aplikaci **Event Scout** pro automatizovany research B2B konfe
 - id: UUID
 - name: string
 - description: string
-- location: string (mesto, stat)
+- location: string (city, state)
 - start_date: date | null
 - end_date: date | null
-- date_source: string (puvodni text pred parsovanim)
-- url: string (oficialni stranka)
+- date_source: string (original text before parsing)
+- url: string (official page)
 - category: string
 - target_personas: list[string]
 - sponsors: list[string]
-- source_urls: list[string] (kde jsme info nasli)
-- confidence_score: float (0-1, jak si jsme jisti daty)
-- raw_data: dict (puvodni data z Perplexity)
+- source_urls: list[string] (where we found the info)
+- confidence_score: float (0-1, how confident we are in the data)
+- raw_data: dict (original data from Perplexity)
 - created_at: datetime
-- search_id: UUID (ke kteremu searchi patri)
+- search_id: UUID (which search it belongs to)
 
 ### Background Processing (FastAPI BackgroundTasks + SSE)
 
-**Architektura async zpracovani:**
+**Async Processing Architecture:**
 ```
 POST /api/search
     |
     v
-[Validace inputu] --> [Ulozeni SearchStatus do DB] --> [Return search_id]
+[Input Validation] --> [Save SearchStatus to DB] --> [Return search_id]
     |
     v
-[BackgroundTask spusten]
+[BackgroundTask started]
     |
-    +---> [Query Builder] ---> [Perplexity Queries] ---> [Extrakce] ---> [Ulozeni]
+    +---> [Query Builder] ---> [Perplexity Queries] ---> [Extraction] ---> [Save]
     |           |                      |                     |              |
     v           v                      v                     v              v
 [SSE: 10%]  [SSE: 30%]           [SSE: 60%]            [SSE: 90%]    [SSE: 100%]
@@ -155,79 +155,79 @@ POST /api/search
   "type": "progress",
   "data": {
     "progress": 45,
-    "step": "Vyhledavam: 'banking conferences Florida 2025'",
+    "step": "Searching: 'banking conferences Florida 2025'",
     "events_found": 3
   }
 }
 ```
 
-### Search Module (Modularni design)
+### Search Module (Modular Design)
 
-**Abstrakce:**
+**Abstraction:**
 ```
 SearchProvider (interface)
     |
-    +-- PerplexityProvider (implementace)
-    +-- [BudoucnostProvider] (pripraveno pro rozsireni)
+    +-- PerplexityProvider (implementation)
+    +-- [FutureProvider] (prepared for extension)
 ```
 
 **PerplexityProvider:**
-- Pouziva Perplexity Sonar Pro API
-- Multi-query strategie: posila 3-5 variantnich dotazu paralelne
-- Strukturovane vystupy: extrahuje data do JSON schematu
-- Rate limiting: respektuje 50 req/min limit
-- Caching: uklada vysledky pro opakovane dotazy
+- Uses Perplexity Sonar Pro API
+- Multi-query strategy: sends 3-5 variant queries in parallel
+- Structured outputs: extracts data into JSON schema
+- Rate limiting: respects 50 req/min limit
+- Caching: stores results for repeated queries
 
 **Rate Limit Guardrails:**
-- MAX_QUERIES_PER_SEARCH = 5 (omezeni poctu queries na jedno vyhledavani)
-- MAX_SEARCHES_PER_MINUTE = 10 (throttling na urovni aplikace)
-- Retry s exponential backoff pri 429 errors
-- Graceful degradation: pri dosazeni limitu vraci castecne vysledky
+- MAX_QUERIES_PER_SEARCH = 5 (limit on queries per search)
+- MAX_SEARCHES_PER_MINUTE = 10 (application-level throttling)
+- Retry with exponential backoff on 429 errors
+- Graceful degradation: returns partial results when limit is reached
 
-**Search strategie:**
-1. Prevod uzivatelskych vstup na optimalizovane queries
+**Search Strategy:**
+1. Convert user inputs to optimized queries
    - "banking industry, CFO, Florida, Q1 2025" ->
    - ["banking conferences Florida January 2025", "finance summit CFO Florida spring 2025", "financial services events Florida Q1 2025"]
 
-2. Paralelni spusteni dotazu (do 5 queries)
+2. Parallel query execution (up to 5 queries)
 
-3. Agregace a deduplikace vysledku
-   - Fuzzy matching na nazvy eventu (Levenshtein distance)
-   - Slouceni informaci z vice zdroju
-   - Stabilni dedupe klice: name + location + start_date
+3. Result aggregation and deduplication
+   - Fuzzy matching on event names (Levenshtein distance)
+   - Merging information from multiple sources
+   - Stable dedupe keys: name + location + start_date
 
-4. Strukturovana extrakce (JSON schema pro Event model)
+4. Structured extraction (JSON schema for Event model)
 
 ### Date Parsing (Natural Language)
 
-**Knihovna:** `dateparser` s konfiguraci pro multi-language support
+**Library:** `dateparser` with multi-language support configuration
 
-**Podporovane formaty:**
+**Supported Formats:**
 - ISO dates: "2025-03-15", "March 2025"
-- Relativni: "pristi mesic", "za 3 tydny", "next spring"
-- Kvartaly: "Q1 2025", "prvni kvartal"
-- Sezony: "na jare", "v lete 2025", "fall 2025"
-- Rozsahy: "unor az brezen", "January-March 2025"
+- Relative: "next month", "in 3 weeks", "next spring"
+- Quarters: "Q1 2025", "first quarter"
+- Seasons: "in spring", "summer 2025", "fall 2025"
+- Ranges: "February to March", "January-March 2025"
 
-**Implementace:**
+**Implementation:**
 ```
-Input: "na jare 2025"
+Input: "spring 2025"
     |
     v
 [dateparser.parse()] --> {start: "2025-03-01", end: "2025-05-31"}
     |
     v
-[Ulozit original jako date_source pro audit]
+[Save original as date_source for audit]
 ```
 
-**Konfigurace:**
-- PREFER_DATES_FROM = "future" (preferovat budouci datumy)
-- TIMEZONE = "UTC" (normalizace na UTC, zobrazeni v lokalu)
-- Fallback: pokud parsing selze, pouzit raw text v query
+**Configuration:**
+- PREFER_DATES_FROM = "future" (prefer future dates)
+- TIMEZONE = "UTC" (normalize to UTC, display in locale)
+- Fallback: if parsing fails, use raw text in query
 
 ### Data Storage (SQLite)
 
-**Databaze:** SQLite (jednoduche, ACID, bez instalace, snadna migrace)
+**Database:** SQLite (simple, ACID, no installation required, easy migration)
 
 **Schema:**
 ```sql
@@ -273,16 +273,16 @@ CREATE INDEX idx_events_start_date ON events(start_date);
 CREATE INDEX idx_searches_status ON searches(status);
 ```
 
-**Vyhody oproti JSON:**
-- ACID transakce (zadne race conditions)
-- Indexy pro rychle dotazy
-- Nativni pagination (LIMIT/OFFSET)
-- Snadna migrace na PostgreSQL/DuckDB v budoucnu
+**Advantages over JSON:**
+- ACID transactions (no race conditions)
+- Indexes for fast queries
+- Native pagination (LIMIT/OFFSET)
+- Easy migration to PostgreSQL/DuckDB in the future
 
-**Indexing pro future embeddings:**
-- Kazdy event ma `raw_data` pole s puvodnim textem
-- Pripraveno pro budouci vektorove embeddingy (ChromaDB, FAISS)
-- Moznost pridat embedding sloupec (BLOB) bez zmeny schematu
+**Indexing for Future Embeddings:**
+- Each event has a `raw_data` field with original text
+- Prepared for future vector embeddings (ChromaDB, FAISS)
+- Ability to add embedding column (BLOB) without schema changes
 
 ### Observability
 
@@ -303,160 +303,160 @@ CREATE INDEX idx_searches_status ON searches(status);
 ```
 
 **Request ID Tracking:**
-- Kazdy request dostane unikatni `X-Request-ID` header
-- Request ID se propaguje do vsech logu a SSE zprav
-- Frontend muze pouzit pro debugging
+- Each request gets a unique `X-Request-ID` header
+- Request ID propagates to all logs and SSE messages
+- Frontend can use for debugging
 
-**Metriky (logovane, ne exportovane):**
+**Metrics (logged, not exported):**
 - search_duration_seconds
 - events_found_count
 - perplexity_api_calls_count
 - perplexity_api_errors_count
 
 **Error Handling:**
-- Vsechny vyjimky logovany s request_id a stack trace
-- User-friendly error messages v API responses
-- Graceful degradation pri API failures
+- All exceptions logged with request_id and stack trace
+- User-friendly error messages in API responses
+- Graceful degradation on API failures
 
-### Konfigurace a Environment
+### Configuration and Environment
 
 **Environment variables:**
-- `PERPLEXITY_API_KEY` - API klic pro Perplexity
-- `DATABASE_URL` - cesta k SQLite databazi (default: ./data/events.db)
-- `LOG_LEVEL` - uroven logovani (default: INFO)
-- `LOG_FORMAT` - json nebo text (default: json)
+- `PERPLEXITY_API_KEY` - API key for Perplexity
+- `DATABASE_URL` - path to SQLite database (default: ./data/events.db)
+- `LOG_LEVEL` - logging level (default: INFO)
+- `LOG_FORMAT` - json or text (default: json)
 - `MAX_QUERIES_PER_SEARCH` - max queries per search (default: 5)
-- `CORS_ORIGINS` - povolene CORS origins (default: http://localhost:3000)
+- `CORS_ORIGINS` - allowed CORS origins (default: http://localhost:3000)
 
 ### Security (Single-User)
 
-**CORS konfigurace:**
-- Explicitni whitelist povolenych origins
-- Credentials: false (zadne cookies)
+**CORS Configuration:**
+- Explicit whitelist of allowed origins
+- Credentials: false (no cookies)
 - Methods: GET, POST, DELETE
 
-**Input validace:**
-- Pydantic modely pro vsechny inputy
-- Max delka stringu (prevence DoS)
-- Sanitizace pred ulozenim do DB
+**Input Validation:**
+- Pydantic models for all inputs
+- Max string length (DoS prevention)
+- Sanitization before DB storage
 
 ---
 
-## 3. Plan Prace po Fazich
+## 3. Work Plan by Phases
 
-### Faze 1: Zaklad projektu
-**Cil:** Funkcni kostra aplikace
+### Phase 1: Project Foundation
+**Goal:** Functional application skeleton
 
-**Ukoly:**
-- [ ] Inicializace projektu (FastAPI backend, React frontend)
-- [ ] Nastaveni projektove struktury a virtualniho prostredi
-- [ ] SQLite databaze setup + schema
-- [ ] Zakladni FastAPI aplikace s health-check endpointem
-- [ ] CORS konfigurace
+**Tasks:**
+- [ ] Initialize project (FastAPI backend, React frontend)
+- [ ] Set up project structure and virtual environment
+- [ ] SQLite database setup + schema
+- [ ] Basic FastAPI application with health-check endpoint
+- [ ] CORS configuration
 - [ ] Structured logging setup
-- [ ] Zakladni React aplikace s routingem
+- [ ] Basic React application with routing
 
-**Vysledek:** Aplikace startuje, frontend komunikuje s backendem, DB je pripravena
+**Outcome:** Application starts, frontend communicates with backend, DB is ready
 
 ---
 
-### Faze 2: Search modul a Perplexity integrace
-**Cil:** Funkcni vyhledavani pres Perplexity API
+### Phase 2: Search Module and Perplexity Integration
+**Goal:** Functional search via Perplexity API
 
-**Ukoly:**
-- [ ] Abstraktni SearchProvider interface
-- [ ] PerplexityProvider implementace
-- [ ] Query builder (prevod uzivatelskych vstupu na search queries)
-- [ ] Date parser integrace (dateparser knihovna)
-- [ ] Strukturovana extrakce eventu z Perplexity odpovedi
+**Tasks:**
+- [ ] Abstract SearchProvider interface
+- [ ] PerplexityProvider implementation
+- [ ] Query builder (convert user inputs to search queries)
+- [ ] Date parser integration (dateparser library)
+- [ ] Structured event extraction from Perplexity responses
 - [ ] Rate limit guardrails
-- [ ] Unit testy pro search modul
+- [ ] Unit tests for search module
 
-**Vysledek:** Modul umi najit eventy na zaklade zadanych kriterii
+**Outcome:** Module can find events based on given criteria
 
 ---
 
-### Faze 3: API endpoints, storage a background processing
-**Cil:** Kompletni backend API s async zpracovanim
+### Phase 3: API Endpoints, Storage, and Background Processing
+**Goal:** Complete backend API with async processing
 
-**Ukoly:**
-- [ ] SQLite repository implementace (CRUD operace)
-- [ ] Search endpoint (POST /api/search) s BackgroundTasks
-- [ ] SSE endpoint pro streaming progressu
-- [ ] Events endpoints (GET, DELETE) s paginaci
+**Tasks:**
+- [ ] SQLite repository implementation (CRUD operations)
+- [ ] Search endpoint (POST /api/search) with BackgroundTasks
+- [ ] SSE endpoint for progress streaming
+- [ ] Events endpoints (GET, DELETE) with pagination
 - [ ] Search status tracking
 - [ ] Request ID middleware
-- [ ] Error handling a validace vstupu
+- [ ] Error handling and input validation
 
-**Vysledek:** API je kompletni a testovatelne pres Swagger UI
+**Outcome:** API is complete and testable via Swagger UI
 
 ---
 
-### Faze 4: Frontend - Search formular
-**Cil:** Uzivatelske rozhrani pro zadavani kriterii
+### Phase 4: Frontend - Search Form
+**Goal:** User interface for entering criteria
 
-**Ukoly:**
-- [ ] SearchForm komponenta
-- [ ] Input pro topic/category s autocomplete
-- [ ] Region input s napovedy
-- [ ] Date picker + volny text input
-- [ ] Multi-select pro persony
+**Tasks:**
+- [ ] SearchForm component
+- [ ] Topic/category input with autocomplete
+- [ ] Region input with hints
+- [ ] Date picker + free text input
+- [ ] Multi-select for personas
 - [ ] Sponsor input
-- [ ] Validace formulare
+- [ ] Form validation
 
-**Vysledek:** Uzivatel muze zadat vsechna kriteria pro vyhledavani
+**Outcome:** User can enter all search criteria
 
 ---
 
-### Faze 5: Frontend - Vysledky a detail
-**Cil:** Zobrazeni a prochazeni nalezenych eventu
+### Phase 5: Frontend - Results and Detail
+**Goal:** Display and browse found events
 
-**Ukoly:**
-- [ ] SearchProgress komponenta s SSE napojenim
-- [ ] EventsTable komponenta s filtry a razenim
-- [ ] EventDetail modal/stranka
+**Tasks:**
+- [ ] SearchProgress component with SSE connection
+- [ ] EventsTable component with filters and sorting
+- [ ] EventDetail modal/page
 - [ ] Pagination
-- [ ] Export vysledku (CSV)
+- [ ] Export results (CSV)
 
-**Vysledek:** Kompletni uzivatelsky flow od zadani po prohlizeni vysledku
+**Outcome:** Complete user flow from input to browsing results
 
 ---
 
-### Faze 6: Finalizace a polish
-**Cil:** Produkcne-ready aplikace
+### Phase 6: Finalization and Polish
+**Goal:** Production-ready application
 
-**Ukoly:**
-- [ ] Error states a empty states v UI
-- [ ] Loading skeletony
+**Tasks:**
+- [ ] Error states and empty states in UI
+- [ ] Loading skeletons
 - [ ] Responsive design
-- [ ] README s instrukcemi pro spusteni
-- [ ] End-to-end testovani
+- [ ] README with running instructions
+- [ ] End-to-end testing
 
-**Vysledek:** Aplikace je stabilni, pouzitelna a zdokumentovana
-
----
-
-## Rizika a Mitigace
-
-| Riziko | Pravdepodobnost | Dopad | Mitigace |
-|--------|-----------------|-------|----------|
-| Perplexity API rate limits | Stredni | Stredni | Rate limit guardrails, exponential backoff, graceful degradation |
-| Nekvalitni/neuplna data z vyhledavani | Vysoka | Stredni | Multi-query strategie, validace vysledku, confidence scoring |
-| Nestabilni extrakce strukturovanych dat | Stredni | Vysoky | Fallback na volny text, schema validace |
-| Date parsing failures | Stredni | Nizky | Fallback na raw text, zachovani puvodniho vstupu |
-| SQLite performance pri velkych datech | Nizka | Stredni | Indexy, pagination, migracni cesta na PostgreSQL |
+**Outcome:** Application is stable, usable, and documented
 
 ---
 
-## Technicka Specifikace
+## Risks and Mitigation
 
-### Pozadovane zavislosti
+| Risk | Probability | Impact | Mitigation |
+|------|-------------|--------|------------|
+| Perplexity API rate limits | Medium | Medium | Rate limit guardrails, exponential backoff, graceful degradation |
+| Poor/incomplete search data | High | Medium | Multi-query strategy, result validation, confidence scoring |
+| Unstable structured data extraction | Medium | High | Fallback to free text, schema validation |
+| Date parsing failures | Medium | Low | Fallback to raw text, preserve original input |
+| SQLite performance with large data | Low | Medium | Indexes, pagination, migration path to PostgreSQL |
+
+---
+
+## Technical Specification
+
+### Required Dependencies
 
 **Backend (Python):**
 - fastapi
 - uvicorn
 - pydantic
-- httpx (pro Perplexity API)
+- httpx (for Perplexity API)
 - python-dotenv
 - aiosqlite (async SQLite)
 - dateparser (natural language dates)
@@ -470,7 +470,7 @@ CREATE INDEX idx_searches_status ON searches(status);
 - @tanstack/react-query
 - react-router-dom
 
-### Adresarova struktura
+### Directory Structure
 
 ```
 event-scout/
